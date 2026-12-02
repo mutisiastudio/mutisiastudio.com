@@ -76,7 +76,9 @@ html:not(.js) .needs-js { display: none !important; }
 .store {
   display: inline-block; margin: 1.25rem 0 0; padding: 0.5rem 1.1rem; border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; font-size: 0.9rem;
+  text-decoration: none; transition: background 0.2s;
 }
+.store:hover, .store:focus-visible { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .soft { opacity: var(--muted); }
 
 /* Hero: the wordmark card and words on one side, three phones fanned on the other.

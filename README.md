@@ -34,3 +34,5 @@ It prints `OK` when everything passes. Otherwise it lists what failed.
 - `privacy/`, `es/privacidad/`: the privacy policies
 - `assets/`: styles, scripts, the font and the icon
 - `CNAME`: the domain name used by the hosting
+- `sitemap.xml`: the list of pages, for search engines
+- `robots.txt`: tells search engines where `sitemap.xml` is

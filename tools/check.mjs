@@ -83,7 +83,8 @@ function linksResolve() {
 const GITHUB_PRIVACY =
   "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
 const COUNTER_PRIVACY = "https://www.goatcounter.com/help/privacy";
-const LINKS_OUT = [GITHUB_PRIVACY, COUNTER_PRIVACY];
+const PLAY = "https://play.google.com/store/apps/details?id=com.mutisiastudio.pomoluna";
+const LINKS_OUT = [GITHUB_PRIVACY, COUNTER_PRIVACY, PLAY];
 
 // Visit counting: our own copy of GoatCounter's script, which sends only to this address.
 // The copy is vendored as is, so the site's own rules below skip it.
@@ -363,15 +364,29 @@ function screenshots() {
   return errs;
 }
 
-// One notice per page while the app is not public; swapping it for the real badge is one edit.
-function comingSoon() {
+// One store button per page, linking to the app's Google Play listing.
+function storeBadge() {
   const errs = [];
   for (const path of [...STUDIO, ...HOMES]) {
-    const html = stripComments(read(path));
-    const n = (html.match(/data-store-badge/g) || []).length;
-    if (n !== 1) errs.push(`${path}: expected 1 [data-store-badge], found ${n}`);
-    if (/play\.google\.com/.test(html)) errs.push(`${path}: must not link to play.google.com yet`);
+    const tags = stripComments(read(path)).match(/<[^>]*data-store-badge[^>]*>/g) || [];
+    if (tags.length !== 1) errs.push(`${path}: expected 1 [data-store-badge], found ${tags.length}`);
+    else if (!tags[0].startsWith("<a ") || !tags[0].includes(`href="${PLAY}"`))
+      errs.push(`${path}: [data-store-badge] must be a link to ${PLAY}`);
   }
+  return errs;
+}
+
+// Search engines find the pages through sitemap.xml, and find that through robots.txt.
+function sitemapListsEveryPage() {
+  for (const f of ["sitemap.xml", "robots.txt"])
+    if (!existsSync(join(root, f))) return [`missing ${f}`];
+  const errs = [];
+  const want = PAGES.map((p) => `${SITE}/${p.path.replace("index.html", "")}`).sort();
+  const got = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+  for (const u of want) if (!got.includes(u)) errs.push(`sitemap.xml: missing ${u}`);
+  for (const u of got) if (!want.includes(u)) errs.push(`sitemap.xml: unexpected ${u}`);
+  if (!read("robots.txt").split("\n").includes(`Sitemap: ${SITE}/sitemap.xml`))
+    errs.push(`robots.txt: missing the line "Sitemap: ${SITE}/sitemap.xml"`);
   return errs;
 }
 
@@ -484,10 +499,10 @@ function gridIsLight() {
 }
 
 const checks = [pagesExist, langAndPairs, linksResolve, nothingThirdParty, footerLinks,
-  themesMatchApp, contrast, sectionsInOrder, sameStructure, comingSoon, noOldPicker,
+  themesMatchApp, contrast, sectionsInOrder, sameStructure, storeBadge, noOldPicker,
   screenshots, previewTags, gridCoversEverySky, gridIsLight,
   privacyNamesEveryPermission, privacyBasics, noInternetClaimIsTrue, countsVisits,
-  studioLinksApps];
+  studioLinksApps, sitemapListsEveryPage];
 
 let failed = 0;
 for (const check of checks) {
